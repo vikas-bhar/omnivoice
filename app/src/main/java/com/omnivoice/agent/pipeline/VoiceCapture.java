@@ -47,13 +47,37 @@ public class VoiceCapture {
     }
 
     private AudioCallback mCallback;
+    private final WakeWordConfig mWakeWord;
 
     public VoiceCapture(Context context) {
         mContext = context.getApplicationContext();
+        mWakeWord = new WakeWordConfig(context.getApplicationContext());
     }
 
     public void setAudioCallback(AudioCallback callback) {
         mCallback = callback;
+    }
+
+    /**
+     * Set the wake word trigger word (stored persistently).
+     * Example: "omni", "hey omni", "ok omni"
+     */
+    public void setWakeWord(String word) {
+        mWakeWord.setTriggerWord(word);
+    }
+
+    /**
+     * Get the current configured wake word trigger.
+     */
+    public String getWakeWord() {
+        return mWakeWord.getTriggerWord();
+    }
+
+    /**
+     * Set the wake word config for this capture session.
+     */
+    public void setWakeWordConfig(WakeWordConfig config) {
+        mWakeWord = config;
     }
 
     /**

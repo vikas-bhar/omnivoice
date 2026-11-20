@@ -24,6 +24,7 @@ import com.omnivoice.agent.pipeline.UiOrchestrator;
 import com.omnivoice.agent.pipeline.VerificationLoop;
 import com.omnivoice.agent.pipeline.VoiceCapture;
 import com.omnivoice.agent.pipeline.SecureBrowserClient;
+import com.omnivoice.agent.pipeline.config.WakeWordConfig;
 
 /**
  * VoicePipelineService:
@@ -45,6 +46,7 @@ public class VoicePipelineService extends AccessibilityService {
     private UiOrchestrator mUi;
     private DocumentInjector mDoc;
     private SecureBrowserClient mBrowser;
+    private WakeWordConfig mWakeWord;
 
     private static VoicePipelineService sInstance;
 
@@ -63,6 +65,7 @@ public class VoicePipelineService extends AccessibilityService {
         // Wire the pipeline.
         IntentMemory memory = ((OmniVoiceApplication) getApplication()).memory();
         mVerification = new VerificationLoop(memory);
+        mWakeWord = new WakeWordConfig(this);
 
         // Lazy-load heavy models on demand:
         // ASR: lazy-load Vosk / Whisper ONNX on first speech.
@@ -98,7 +101,18 @@ public class VoicePipelineService extends AccessibilityService {
     public void onTranscript(String transcript) {
         Log.d(TAG, "onTranscript: " + transcript);
 
-        // 1) Run SLM (Layer B) — parse into strict JSON intent.
+        // 1) Check for wake word trigger before processing.
+        if (mWakeWord != null && mWakeWord.matches(mWakeWord.getTriggerWord(), transcript)) {
+            Log.d(TAG, "wake word detected: " + mWakeWord.getTriggerWord());
+            // Wake word matched — continue to normal pipeline processing.
+            // (No early return: the speech after the wake word is a command.)
+        } else {
+            // Not a wake word, but still could be a command after "hey"
+            // or ambient speech — let SLM parse it anyway.
+            // (Wake word detection is advisory, not a gate.)
+        }
+
+        // 2) Run SLM (Layer B) — parse into strict JSON intent.
         StructuredIntent intent = mSlm.parse(transcript);
         if (intent == null || !intent.validate()) {
             Log.w(TAG, "parse rejected: " + transcript);
