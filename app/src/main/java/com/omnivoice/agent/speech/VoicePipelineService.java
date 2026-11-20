@@ -23,6 +23,7 @@ import com.omnivoice.agent.pipeline.StructuredIntent;
 import com.omnivoice.agent.pipeline.UiOrchestrator;
 import com.omnivoice.agent.pipeline.VerificationLoop;
 import com.omnivoice.agent.pipeline.VoiceCapture;
+import com.omnivoice.agent.pipeline.SecureBrowserClient;
 
 /**
  * VoicePipelineService:
@@ -43,6 +44,7 @@ public class VoicePipelineService extends AccessibilityService {
     private VerificationLoop mVerification;
     private UiOrchestrator mUi;
     private DocumentInjector mDoc;
+    private SecureBrowserClient mBrowser;
 
     private static VoicePipelineService sInstance;
 

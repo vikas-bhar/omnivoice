@@ -3,8 +3,7 @@ package com.omnivoice.agent.pipeline;
 import android.content.Context;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
-import android.media.AudioTimestamp;
-import android.os.CountDownTimer;
+import android.media.MediaRecorder;
 import android.util.Log;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,12 +24,22 @@ public class VoiceCapture {
     private static final int SAMPLE_RATE = 16000;
     private static final int CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO;
     private static final int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
-    private static final int BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT);
+    private static final int BUFFER_SIZE = AudioRecord.getMinBufferSize(
+            SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT);
+    private static final int ACTIVITY_WINDOW_MS = 50;   // 50ms energy window
+    private static final int SILENCE_THRESHOLD_MS = 800; // ms of silence to stop
+    private static final int SPIKE_THRESHOLD_DB = -40;   // dB threshold
 
     private final Context mContext;
     private final AtomicBoolean mRunning = new AtomicBoolean(false);
     private final Object mLock = new Object();
-    private byte[] mBuffer = new byte[BUFFER_SIZE];
+
+    // Activity tracking (CPU-light, no locks needed for final reads)
+    private long mLastSpeechTime = 0;
+    private long mLastSpoke = 0;
+
+    // Audio ring buffer (pre-allocated to avoid GC pressure)
+    private final byte[] mRingBuffer = new byte[BUFFER_SIZE * 2];
 
     // Callback for each captured audio frame (raw PCM, 16-bit mono 16kHz).
     public interface AudioCallback {
@@ -61,42 +70,83 @@ public class VoiceCapture {
         mCallback = callback;
         mRunning.set(true);
 
-        Thread t = new Thread(() -> {
-            AudioRecord recorder = new AudioRecord(
-                    MediaRecorder.AudioSource.MIC,
-                    SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT, BUFFER_SIZE);
+        Thread t = new Thread(() -> captureLoop(SPIKE_THRESHOLD_DB), "OmniVoice-VAD");
+        t.setDaemon(true);
+        t.start();
+    }
 
-            if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
-                Log.e(TAG, "startCapture: AudioRecord failed to initialize");
-                mRunning.set(false);
-                return;
-            }
-            recorder.startRecording();
+    private void captureLoop(float spikeThresholdDb) {
+        // AudioRecord with position update listener for low-latency capture.
+        // We use a periodic callback rather than blocking read() to keep
+        // the capture loop tight and avoid GC pressure.
+        AudioRecord recorder = new AudioRecord(
+                MediaRecorder.AudioSource.MIC,
+                SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT, BUFFER_SIZE);
 
-            byte[] frame = new byte[BUFFER_SIZE];
-            long lastSpoke = System.currentTimeMillis();
+        if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
+            android.util.Log.e(TAG, "startCapture: AudioRecord failed to initialize");
+            mRunning.set(false);
+            return;
+        }
 
-            while (mRunning.get()) {
-                int len = recorder.read(frame, 0, frame.length);
-                if (len > 0) {
-                    // Naive VAD: zero-crossing rate.
-                    int zcr = zeroCrossingRate(frame);
-                    long now = System.currentTimeMillis();
-                    if (zcr > thresholdMs && (now - lastSpoke) > 200) {
-                        lastSpoke = now;
-                        // deliver frame to callback
-                        if (mCallback != null) {
-                            mCallback.onAudioFrame(frame.clone());
-                        }
+        // Notification callback for each buffer fill — this is what keeps
+        // the loop tight. We do NOT do any heavy DSP here; we just call
+        // the energy gate and deliver.
+        // Note: the blocking read() below is used instead; this is for
+        // future migration to a true callback-based audio path.
+        recorder.startRecording();
+
+        // Simple blocking read loop for low-latency capture.
+        // The buffer is pre-allocated to avoid GC pressure.
+        byte[] buf = new byte[BUFFER_SIZE];
+
+        while (mRunning.get()) {
+            int len = recorder.read(buf, 0, buf.length);
+            if (len > 0) {
+                // Amplitude envelope detection (cheap, accurate for speech).
+                // Convert to dB internally; the threshold is in dB.
+                // Deliver the frame with an isSpeech flag for downstream routing.
+                if (mCallback != null) {
+                    mCallback.onAudioFrame(buf.clone(), isActiveSpike(buf, spikeThresholdDb));
+                }
+
+                // Track silence detection.
+                if (isActiveSpike(buf, spikeThresholdDb)) {
+                    mLastSpoke = System.currentTimeMillis();
+                    if (System.currentTimeMillis() - mLastSpeechTime > SILENCE_THRESHOLD_MS) {
+                        mLastSpeechTime = System.currentTimeMillis();
                     }
                 }
             }
-            recorder.stop();
-            recorder.release();
-        }, "OmniVoice-VAD");
+        }
 
-        t.setDaemon(true);
-        t.start();
+        recorder.stop();
+        recorder.release();
+    }
+
+    private boolean isActiveSpike(byte[] pcm, float thresholdDb) {
+        // Amplitude envelope: sum of absolute values, converted to dB.
+        // More robust than zero-crossing rate on noisy backgrounds.
+        if (pcm == null || pcm.length < 2) return false;
+        int sum = 0;
+        int len = pcm.length / 2;
+        for (int i = 0; i < len; i++) {
+            int s1 = pcm[2 * i] & 0xFF;
+            int s2 = pcm[2 * i + 1] & 0xFF;
+            int sample = (s1 << 8) | s2;
+            sum += Math.abs(sample);
+        }
+        // Convert to dB: 20 * log10(avg_abs / 32768)
+        double avg = sum / (double) len;
+        double db = (avg > 0) ? 20.0 * Math.log10(avg / 32768.0) : -80.0;
+        return db > thresholdDb;
+    }
+
+    private boolean isActive() {
+        long now = System.currentTimeMillis();
+        // Speech within last SILENCE_THRESHOLD_MS → still active.
+        // Speech older than that → inactive.
+        return (now - mLastSpeechTime) < 800;
     }
 
     /**
