@@ -19,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.omnivoice.agent.OmniVoiceApplication;
 import com.omnivoice.agent.R;
+import com.omnivoice.agent.modeldownloader.ModelDownloader;
 import com.omnivoice.agent.speech.VoicePipelineService;
 
 /**
@@ -34,6 +35,8 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView mStatus;
     private Button mStart;
+    private Button mDlAllBtn;
+    private LinearLayout mModelGuide;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +46,23 @@ public class MainActivity extends AppCompatActivity {
 
         mStatus = findViewById(R.id.status);
         mStart = findViewById(R.id.start_btn);
+        mModelGuide = findViewById(R.id.modelGuide);
+        mDlAllBtn = findViewById(R.id.dlAllBtn);
+
         mStart.setText("Start OmniVoice");
+
+        // Check if model weights are present
+        boolean modelsReady = ModelDownloader.isComplete(
+                "assets/models/asr/vosk-model-small-en-us-0.22",
+                "assets/models/gguf/Qwen-2.5-3B-Q4_K_M.gguf",
+                "assets/models/tts/kokoro.wasm");
+
+        if (modelsReady) {
+            mStatus.setText("✅ All models loaded. Pipeline ready.");
+        } else {
+            mStatus.setText("⚠ Missing model weights — download to activate AI");
+            mModelGuide.setVisibility(View.VISIBLE);
+        }
 
         // Request RECORD_AUDIO at runtime (needed for the pipeline).
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
@@ -56,6 +75,13 @@ public class MainActivity extends AppCompatActivity {
             // Production: start VoicePipelineService as a foreground service,
             // after user explicitly enables Accessibility Service in Settings.
             Toast.makeText(this, "Tap Settings to enable Accessibility Service first",
+                    Toast.LENGTH_LONG).show();
+        });
+
+        mDlAllBtn.setOnClickListener(v -> {
+            // Guide user to download models from README
+            Toast.makeText(this,
+                    "Models download in-app. Check README for direct download links.",
                     Toast.LENGTH_LONG).show();
         });
     }
