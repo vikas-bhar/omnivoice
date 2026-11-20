@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+!gradlew
+!gradlew.bat
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+*.iml
+.idea/
+*.ipr
+*.iws
+
+# Generated files
+bin/
+gen/
+
+# Logs
+*.log
+
+# External native libraries
+libs/
+
+# Universal APK outputs (per-ABI)
+app/build/outputs/apk/*/*.apk
+
+# NDK
+*.so
+
+# IDE
+.vscode/
+
+# ADB & device
+*.apk
+*.log
+*.dump
+
+# Model weights (large files, push separately if needed)
+app/src/main/assets/models/gguf/*.gguf
+app/src/main/assets/models/asr/*.onnx
+app/src/main/assets/models/tts/*.wasm
+
+# OS files
+.DS_Store
+Thumbs.db

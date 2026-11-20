@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OmniVoice Structured Intent",
+  "type": "object",
+  "required": ["action_domain", "target_id", "operation", "parameters"],
+  "properties": {
+    "action_domain": {
+      "type": "string",
+      "enum": [
+        "ui_click",
+        "ui_scroll",
+        "ui_type",
+        "document_pdf",
+        "document_excel",
+        "message_send",
+        "note_create",
+        "hyperlink_open"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "description": "Semantic selector: accessibility 리소스 ID or semantic OCR bounding box"
+    },
+    "operation": {
+      "type": "string",
+      "enum": ["click", "scroll_down", "scroll_up", "type_text", "append_row", "update_cell", "create_pdf", "send_message", "create_note", "open_url"]
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "row": { "type": "integer" },
+        "col": { "type": "integer" },
+        "value": { "type": "string" },
+        "alias": { "type": "string", "description": "Encrypted PII alias from Local Privacy Vault" }
+      },
+      "additionalProperties": true
+    },
+    "bilingual_translation": {
+      "type": "string",
+      "description": "Formal-language rendering for government/business formats"
+    },
+    "requires_confirmation": {
+      "type": "boolean",
+      "description": "High-stakes domains trigger Layer D vocal confirmation",
+      "default": false
+    },
+    "domain_risk": {
+      "type": "string",
+      "enum": ["none", "low", "medium", "high"],
+      "default": "none"
+    }
+  }
+}

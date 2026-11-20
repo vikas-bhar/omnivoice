@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OmniVoice</string>
+    <string name="foreground_service_label">OmniVoice voice pipeline</string>
+    <string name="foreground_service_description">Runs local ASR/SLM/TTS pipeline with zero cloud APIs</string>
+</resources>

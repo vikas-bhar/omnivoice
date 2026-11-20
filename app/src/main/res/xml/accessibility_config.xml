@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- accessibility_config.xml -->
+<accessibility-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewFocused | typeViewClicked | typeViewFocused"
+    android:accessibilityFlags="flagRetrieveInteractiveElements"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/app_name"
+    android:handlesAccessibilityEvents="true"
+    android:notificationTimeout="100"
+    android:resourceId="com.omnivoice.agent/.speech.VoicePipelineService" />
