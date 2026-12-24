@@ -1,0 +1,38 @@
+{
+  "LOCKED_CORE": {
+    "goal": "Upgrade omnivoice_py so the agent controls browsers, other apps, system controls and multi-step human workflows end-to-end: MacOsRemote gains open_url/press_hotkey/browser_search/system_control + richer snapshots; brain_bridge supports multi-step intents and browser_search/open_url/system_control domains; app.py executes steps sequentially; add acceptance tests.",
+    "stack": [
+      "Python 3.9 (omnivoice_py)",
+      "unittest (stdlib)",
+      "ruff lint",
+      "macOS osascript/System Events, open, screencapture",
+      "urllib.parse.quote"
+    ],
+    "rules": [
+      "Keep .ai-bucket.json under 3072 bytes; only LIVE_STATE changes per turn.",
+      "Never modify LOCKED_CORE without explicit UNLOCK:.",
+      "Complete, placeholder-free code; work only LIVE_STATE.next/todo.",
+      "Acceptance: `python3 -m unittest discover -s omnivoice_py/tests -v` and `ruff check omnivoice_py/` both pass; do not weaken the existing 67 tests."
+    ]
+  },
+  "LIVE_STATE": {
+    "built": [
+      "omnivoice_py/remote/macos_remote.py: open_url (open -a browser, fallback default), press_hotkey (System Events, key codes for Return/Tab/etc.), browser_search (Google q=urlencoded via open_url), system_control (volume_up/down/mute/screencapture); get_ui_snapshot enriches with toolbar/menu/text-field items when buttons < 3",
+      "omnivoice_py/brain_bridge.py: _parse_new_domains returns steps for compound '<app> kholo aur <text> likho' and '... search karo'; domains browser_search/open_url/system_control; helpers _extract_browser_search/_open_url_target/_system_control_action/_browser_for_app + _KNOWN_SITES; wired in _pre_parse and _parse_python",
+      "omnivoice_py/app.py: _execute runs intent['steps'] via _execute_steps/_run_step (0.6s settle after open_app, stops at first failure); _remote_call with safe fallback; single-domain executors for the three new domains",
+      "omnivoice_py/tests/test_part9_full_mac_control.py: 3 acceptance tests (encoded google query, compound Notes+alias type_text, volume_down) + 2 MacOsRemote adapter tests (encoded open, volume/screenshot dispatch) + 1 snapshot-enrichment test",
+      "Verification: 73 tests OK (1 skipped); ruff check clean. Baseline was 67 OK."
+    ],
+    "todo": [],
+    "next": {
+      "file": "omnivoice_py/app.py",
+      "task": "Optional follow-up: extend the HUD intent examples with press_hotkey/open_url and an open+search compound; re-run unittest + ruff after any edit"
+    },
+    "avoid": [
+      "Do not weaken or edit existing tests to force a pass",
+      "ruff not on PATH: use ~/.local/bin/ruff",
+      "timeout(1) absent on macOS: run without it",
+      "Never modify LOCKED_CORE without explicit UNLOCK:"
+    ]
+  }
+}

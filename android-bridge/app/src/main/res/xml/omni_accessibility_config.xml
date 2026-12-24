@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OmniVoice accessibility service configuration.
+
+  Referenced by the service declaration in AndroidManifest.xml:
+  android:resource="@xml/omni_accessibility_config".
+
+  Enable the service in Settings > Accessibility > OmniVoice. It serves the
+  loopback HTTP bridge on 127.0.0.1:8765 for the on-device remote
+  (AndroidOnDeviceRemote). No network permission is required for loopback: the
+  socket is bound to localhost and only accepts connections from the same
+  device.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewClicked|typeTextChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault"
+    android:canRetrieveWindowContent="true"
+    android:description="Exposes the active window to the OmniVoice agent over loopback HTTP."
+    android:notificationTimeout="100" />

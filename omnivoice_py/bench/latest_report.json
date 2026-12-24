@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-06T11:27:47+00:00",
+  "host": "macOS-26.6.2-arm64-arm-64bit",
+  "scale_mb": 32,
+  "trials": {
+    "all": true,
+    "passed": true,
+    "trials": {
+      "C": {
+        "budget_mb": 1200,
+        "combined_mb": 1600,
+        "elapsed_ms": 3,
+        "passed": true,
+        "scale_mb": 32,
+        "stage1_fault_delta": 0,
+        "stage1_majflt": 0,
+        "stage1_mb": 800,
+        "stage2_fault_delta": 0,
+        "stage2_majflt": 0,
+        "stage2_mb": 800,
+        "trial": "C"
+      },
+      "D": {
+        "budget_mb": 1200,
+        "error": "BudgetExceeded",
+        "need_mb": 1500,
+        "passed": true,
+        "trial": "D"
+      },
+      "E": {
+        "free_mb": [
+          4000,
+          1200,
+          650
+        ],
+        "k_after": 1,
+        "k_before": 3,
+        "k_max": 4,
+        "k_mid": 1,
+        "passed": true,
+        "specialist_mb": 1024,
+        "trial": "E"
+      }
+    },
+    "available": true
+  },
+  "trials_passed": true,
+  "parse_latency": {
+    "available": true,
+    "warmup": true,
+    "count": 5,
+    "samples_ms": [
+      5.13,
+      4.707,
+      4.864,
+      4.724,
+      4.646
+    ],
+    "p50_ms": 4.724,
+    "p95_ms": 5.13,
+    "min_ms": 4.646,
+    "max_ms": 5.13
+  },
+  "p50_ms": 4.724,
+  "p95_ms": 5.13,
+  "android": {
+    "available": false,
+    "reason": "adb not found on PATH",
+    "devices": []
+  }
+}

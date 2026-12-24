@@ -1,0 +1,11 @@
+# Lint configuration for the OmniVoice Python package.
+#
+# Deliberate exceptions:
+#   BLE001 (blind except) — the adapters are non-fatal by design. An adapter
+#     that raises because a device, xdotool or reportlab is missing is worse
+#     than one that reports an error, so these excepts are the contract.
+#   PLW1510 (check=) — every subprocess.run here captures and branches on the
+#     return code, which is what the callers need.
+#   UP045 (X | None) — the package targets Python 3.9, so Optional is kept.
+[lint]
+ignore = ["BLE001", "PLW1510", "UP045"]

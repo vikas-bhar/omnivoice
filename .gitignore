@@ -1,0 +1,18 @@
+# Local command bucket and opt-in plugins are private/local data.
+command_bucket.jsonl
+data/command_bucket.jsonl
+**/command_bucket.jsonl
+plugins/
+data/plugins/
+**/plugins/
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+models/
+target/
+omnivoice-core/target/
+last_reply.wav
+*.wav
+omnivoice_memory.db*
+bin/
