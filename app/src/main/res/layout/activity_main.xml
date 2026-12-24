@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="OmniVoice ready. Enable accessibility service to begin."
+        android:textSize="16sp"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Model download guide if models missing -->
+    <LinearLayout
+        android:id="@+id/modelGuide"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:padding="16dp"
+        android:background="#FFF3E0">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚡ You need model weights to use the AI pipeline."
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Download models to activate the AI pipeline:"
+            android:textSize="14sp" />
+
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <TableRow>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Vosk ASR"
+                    android:textSize="14sp"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:text="60 MB"
+                    android:textSize="13sp"
+                    android:textColor="#666666"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="alphacephei.com/vosk/models"
+                    android:textSize="12sp"
+                    android:textColor="#666666" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tiny SLM (Qwen-2.5-3B-Q4_K_M)"
+                    android:textSize="14sp"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:text="600 MB"
+                    android:textSize="13sp"
+                    android:textColor="#666666"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="HuggingFace: TheBloke/Qwen2.5-3B-GGUF"
+                    android:textSize="12sp"
+                    android:textColor="#666666" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Offline TTS (kokoro-js)"
+                    android:textSize="14sp"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:text="80 MB"
+                    android:textSize="13sp"
+                    android:textColor="#666666"
+                    android:paddingBottom="4dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="github.com/thewh1teagle/kokoro-js"
+                    android:textSize="12sp"
+                    android:textColor="#666666" />
+            </TableRow>
+        </TableLayout>
+
+        <Button
+            android:id="@+id/dlAllBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⬇ Download All Models (108 MB)"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@id/start_btn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Start Voice Pipeline" />
+</LinearLayout>
